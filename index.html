@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="FLIP GRID — İki yüzlü (Gündüz & Gece) 3D 8x8 blok bulmaca oyunu." />
+  <meta id="theme-color-meta" name="theme-color" content="#f7f2e8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FLIP GRID" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>FLIP GRID — Dual-Sided 3D Block Puzzle</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="theme-day">
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <canvas id="vfx-canvas"></canvas>
+
+  <!-- Global Top Navigation Bar -->
+  <header class="global-header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span>FLIP GRID</span>
+    </div>
+    <div class="header-controls">
+      <button id="sfx-btn" class="icon-btn" type="button" title="SFX">🔊</button>
+      <button id="music-btn" class="icon-btn" type="button" title="Music">🎶</button>
+      <button id="lang-btn" class="icon-btn" type="button" title="Language">TR</button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: MAIN MENU ==================== -->
+  <main id="screen-menu" class="screen">
+    <section class="menu-hero">
+      <div class="hero-badge-3d">
+        <div class="hero-badge-inner">
+          <div class="hero-face front"><span></span><span></span><span></span><span></span></div>
+          <div class="hero-face back"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <h1 class="hero-title">FLIP GRID</h1>
+      <p class="hero-subtitle" data-i18n="subtitle">İki Yüzlü 3D Blok Bulmacası</p>
+    </section>
+
+    <section class="menu-modes">
+      <button id="btn-play-endless" type="button" class="mode-card primary-card">
+        <div class="mode-top">
+          <span class="mode-title">♾️ <span data-i18n="playEndless">SONSUZ MOD</span></span>
+          <span id="menu-best-badge" class="mode-badge">🏆 REKOR: 0</span>
+        </div>
+        <p class="mode-desc" data-i18n="playEndlessDesc">
+          Rekor kır, iki yüzü dengele, Tutulma komboları yakala
+        </p>
+      </button>
+
+      <button id="btn-play-puzzle" type="button" class="mode-card">
+        <div class="mode-top">
+          <span class="mode-title">🧩 <span data-i18n="playPuzzle">BULMACA (12 BÖLÜM)</span></span>
+          <span id="menu-stars-badge" class="mode-badge">⭐ 0/36</span>
+        </div>
+        <p class="mode-desc" data-i18n="playPuzzleDesc">
+          İki yüzdeki tüm kilitleri zekice kırarak bölümleri geç
+        </p>
+      </button>
+    </section>
+
+    <section class="how-section">
+      <div class="how-heading" data-i18n="howTitle">3 Saniyede Öğren</div>
+      <div class="how-grid">
+        <div class="how-card">
+          <h4 data-i18n="how1Title">1. Yerleştir &amp; Patlat</h4>
+          <p data-i18n="how1Desc">Parçaları 8×8 tahtaya sürükle veya tıkla. Tam satır/sütunlar patlar.</p>
+        </div>
+        <div class="how-card">
+          <h4 data-i18n="how2Title">2. Tahtayı 3D Çevir</h4>
+          <p data-i18n="how2Desc">Space veya ÇEVİR ile Gündüz ↔ Gece yüzü arasında geç. Sıkışınca öbür yüz seni kurtarır!</p>
+        </div>
+        <div class="how-card">
+          <h4 data-i18n="how3Title">3. Kilit Kır &amp; Tutulma</h4>
+          <p data-i18n="how3Desc">🔒 Kilitler sadece karşı yüzden satır patlatarak kırılır. Arkada blok varsa ✨ Tutulma 2× bonus verir!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SCREEN 2: PUZZLE LEVELS ==================== -->
+  <section id="screen-levels" class="screen hidden">
+    <div class="levels-header">
+      <div>
+        <h2 data-i18n="levelsTitle">Bulmaca Bölümleri</h2>
+        <p data-i18n="levelsSub">İki yüzdeki tüm 🔒 kilitleri kırarak bölümü tamamla</p>
+      </div>
+      <button id="btn-levels-back" type="button" class="icon-btn">← <span data-i18n="back">Geri</span></button>
+    </div>
+    <div id="levels-grid" class="levels-grid"></div>
+  </section>
+
+  <!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
+  <section id="screen-play" class="screen hidden">
+    <div class="play-layout">
+      <!-- Left/Center: HUD + 3D 8x8 Board + Status -->
+      <div class="board-column">
+        <div class="hud-strip">
+          <div class="hud-metric">
+            <span class="label" data-i18n="score">SKOR</span>
+            <span id="score-val" class="value">0</span>
+          </div>
+          <div id="side-label" class="side-pill">☀️ GÜNDÜZ YÜZÜ</div>
+          <div class="hud-metric" style="text-align:right;">
+            <span id="metric2-label" class="label" data-i18n="best">REKOR</span>
+            <span id="metric2-val" class="value">0</span>
+          </div>
+          <div id="metric3-wrap" class="hud-metric" style="text-align:right;">
+            <span id="metric3-label" class="label" data-i18n="locksLeft">KİLİT</span>
+            <span id="metric3-val" class="value">🔒 0</span>
+          </div>
+        </div>
+
+        <div id="combo-banner" class="combo-banner is-idle" data-tier="0">
+          <div class="combo-left">
+            <span id="combo-count-text" class="combo-count">🔥 KOMBO ×1</span>
+            <span id="combo-mult-text" class="combo-mult">×1.0</span>
+          </div>
+          <div id="combo-pips" class="combo-pips" title="Kombo Zinciri Süresi">
+            <span class="combo-pip"></span>
+            <span class="combo-pip"></span>
+            <span class="combo-pip"></span>
+          </div>
+        </div>
+
+        <div id="board-wrap" class="board-wrap">
+          <div id="board-3d" class="board-3d">
+            <div id="face-day" class="board-face face-day"></div>
+            <div id="face-night" class="board-face face-night"></div>
+          </div>
+          <div id="banner-toast" class="banner-toast hidden"></div>
+        </div>
+
+        <div id="status-bar" class="status-bar" data-tone="normal">
+          <span id="status-text"></span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Controls + Tray + Legend -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="panel-top-row">
+            <span id="mode-pill" class="mode-pill">♾️ SONSUZ MOD</span>
+            <div class="panel-mini-btns">
+              <button id="btn-restart" type="button" class="mini-btn" data-i18n="restart">Yeniden</button>
+              <button id="btn-home" type="button" class="mini-btn" data-i18n="home">Menü</button>
+            </div>
+          </div>
+
+          <button id="flip-btn" type="button" class="flip-cta">
+            <span>🔄 <span data-i18n="flipBtn">ÇEVİR</span></span>
+            <span class="kbd-chip" data-i18n="flipKey">SPACE</span>
+          </button>
+
+          <div class="action-row">
+            <button id="eclipse-btn" type="button" class="eclipse-btn" disabled>
+              <span id="eclipse-fill" class="eclipse-fill"></span>
+              <span id="eclipse-label" class="eclipse-label">⚡ TUTULMA GÜCÜ (0%)</span>
+            </button>
+
+            <button id="xray-btn" type="button" class="xray-btn">
+              <span>👁️ <span data-i18n="xrayBtn">RÖNTGEN</span></span>
+              <span class="kbd-chip" style="background:rgba(128,128,128,0.22);color:inherit;">SHIFT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="tray-header">
+            <span class="tray-title" data-i18n="trayTitle">PARÇALAR</span>
+            <span class="tray-hint" data-i18n="trayHint">Sürükle veya seçip tıkla</span>
+          </div>
+          <div id="tray" class="tray-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="legend-list">
+            <div class="legend-item">
+              <span class="swatch-dot"></span>
+              <span data-i18n="legendDot">Arka yüzde blok var</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch-diamond"></span>
+              <span data-i18n="legendLockBack">Arka yüzde 🔒 kilit var</span>
+            </div>
+            <div class="legend-item">
+              <span>🔒</span>
+              <span data-i18n="legendLock">Karşı yüzden kırılır</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Floating Drag Ghost -->
+  <div id="drag-ghost"></div>
+
+  <!-- ==================== GAME OVER / LEVEL COMPLETE MODAL ==================== -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="modal-record" class="record-pill hidden">🏆 <span data-i18n="newRecord">YENİ REKOR!</span></div>
+      <div id="modal-stars" class="modal-stars hidden">⭐⭐⭐</div>
+      <h2 id="modal-title" class="modal-title">OYUN BİTTİ</h2>
+      <p id="modal-sub" class="modal-sub"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="s-lbl" data-i18n="statScore">Skor</div>
+          <div id="m-stat-score" class="s-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-lbl" data-i18n="statBest">En Yüksek</div>
+          <div id="m-stat-best" class="s-val">0</div>
+        </div>
+        <div class="stat-box span-2">
+          <div>
+            <div class="s-lbl" data-i18n="statLines">Hat</div>
+            <div id="m-stat-lines" class="s-val">0</div>
+          </div>
+          <div>
+            <div class="s-lbl" data-i18n="statLocks">Kilit</div>
+            <div id="m-stat-locks" class="s-val">0</div>
+          </div>
+          <div>
+            <div class="s-lbl" data-i18n="statEclipse">Tutulma</div>
+            <div id="m-stat-eclipse" class="s-val">0</div>
+          </div>
+          <div>
+            <div class="s-lbl" data-i18n="statMaxCombo">Maks Kombo</div>
+            <div id="m-stat-maxcombo" class="s-val">×0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-menu-btn" type="button" class="btn-secondary" data-i18n="home">Menü</button>
+        <button id="modal-retry-btn" type="button" class="btn-secondary" data-i18n="playAgain">Tekrar Oyna</button>
+        <button id="modal-next-btn" type="button" class="btn-primary hidden" data-i18n="nextLevel">Sonraki Bölüm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded sequentially for 100% offline file:// compatibility -->
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/vfx.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

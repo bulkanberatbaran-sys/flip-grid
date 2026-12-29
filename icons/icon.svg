@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="dayBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf5eb"/>
+      <stop offset="100%" stop-color="#e7d9bf"/>
+    </linearGradient>
+    <linearGradient id="nightBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111c36"/>
+      <stop offset="100%" stop-color="#070b16"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb7145"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#nightBg)"/>
+  <path d="M0,112 Q0,0 112,0 L512,0 L0,512 Z" fill="url(#dayBg)"/>
+  <line x1="0" y1="512" x2="512" y2="0" stroke="#fbbf24" stroke-width="6" opacity="0.65"/>
+  <rect x="108" y="108" width="296" height="296" rx="44" fill="#0f172a" fill-opacity="0.22"/>
+  <rect x="128" y="128" width="118" height="118" rx="24" fill="url(#coral)"/>
+  <rect x="266" y="128" width="118" height="118" rx="24" fill="url(#gold)"/>
+  <rect x="128" y="266" width="118" height="118" rx="24" fill="url(#cyan)"/>
+  <rect x="266" y="266" width="118" height="118" rx="24" fill="url(#violet)"/>
+</svg>
